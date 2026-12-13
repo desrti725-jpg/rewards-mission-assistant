@@ -17,5 +17,12 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Run assistant
-        run: python main.py
+      - name: Run MSN News
+        run: python msn_news.py
+
+      - name: Save News HTML
+        uses: actions/upload-artifact@v4
+        with:
+          name: msn-news
+          path: news.html
+          if-no-files-found: error
