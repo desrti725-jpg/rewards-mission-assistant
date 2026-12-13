@@ -3,8 +3,36 @@ import urllib.request
 import urllib.parse
 import xml.etree.ElementTree as ET
 import html
+import random
 from datetime import datetime
 
+TOPICS = [
+    "berita Indonesia", "teknologi terbaru",
+    "sejarah Indonesia", "wisata Indonesia",
+    "resep masakan sederhana", "manfaat olahraga",
+    "fakta hewan", "planet tata surya",
+    "makanan khas Palembang", "budaya Indonesia",
+    "tips belajar bahasa Inggris", "tanaman hias",
+    "olahraga bulu tangkis", "sejarah dunia",
+    "manfaat membaca buku", "tempat wisata dunia",
+    "penemuan ilmiah", "hewan langka",
+    "cara membuat kompos", "energi matahari",
+    "gunung Indonesia", "danau Indonesia",
+    "manfaat tidur cukup", "teknologi komputer",
+    "resep makanan sehat", "kerajinan tradisional",
+    "tips hemat listrik", "fakta tentang laut",
+    "alat musik tradisional", "sejarah kerajaan",
+    "cara merawat kucing", "jenis ikan air tawar",
+    "bunga Indonesia", "olahraga dunia",
+    "museum Indonesia", "cuaca Indonesia",
+    "manfaat minum air putih", "sayuran sehat",
+    "cara menghemat air", "wisata Sumatera Selatan",
+    "sejarah internet", "penemu terkenal",
+    "cara menanam cabai", "hewan laut",
+    "budaya Nusantara", "makanan tradisional",
+    "tips menjaga kebersihan", "sumber energi",
+    "fakta tentang lebah", "pulau Indonesia"
+]
 
 def get_msn_news(limit=20):
     url = "https://www.bing.com/news/search?" + urllib.parse.urlencode({
@@ -15,139 +43,83 @@ def get_msn_news(limit=20):
     })
 
     request = urllib.request.Request(
-        url,
-        headers={"User-Agent": "Mozilla/5.0"}
+        url, headers={"User-Agent": "Mozilla/5.0"}
     )
 
     with urllib.request.urlopen(request, timeout=25) as response:
         root = ET.fromstring(response.read())
 
     articles = []
-
     for item in root.findall("./channel/item"):
         title = item.findtext("title", "").strip()
         link = item.findtext("link", "").strip()
-
         if title and link:
-            articles.append({
-                "title": title,
-                "link": link
-            })
-
+            articles.append({"title": title, "link": link})
         if len(articles) >= limit:
             break
 
     return articles
 
-
 def main():
-    print("BING REWARDS MISSION ASSISTANT")
-    print("Tanggal:", datetime.now().strftime("%d-%m-%Y"))
+    today = datetime.now()
+    rng = random.Random(today.strftime("%Y-%m-%d"))
+    daily_topics = rng.sample(TOPICS, 30)
 
     articles = []
-
     try:
         articles = get_msn_news()
-        print("Berita berhasil diambil:", len(articles))
+        print("Berita MSN:", len(articles))
     except Exception as error:
         print("Gagal mengambil berita:", error)
 
     page = [
         "<!DOCTYPE html>",
-        "<html lang='id'>",
-        "<head>",
+        "<html lang='id'><head>",
         "<meta charset='UTF-8'>",
         "<meta name='viewport' content='width=device-width, initial-scale=1'>",
         "<title>Bing Rewards Assistant</title>",
-        """
-        <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f3f6fb;
-            color: #172033;
-            padding: 18px;
-            line-height: 1.6;
-        }
-        main {
-            max-width: 750px;
-            margin: auto;
-        }
-        section {
-            background: white;
-            padding: 18px;
-            margin-bottom: 18px;
-            border-radius: 14px;
-        }
-        input[type=search] {
-            width: 95%;
-            padding: 13px;
-            border: 1px solid #aaa;
-            border-radius: 8px;
-            font-size: 16px;
-        }
-        button, .link {
-            display: inline-block;
-            padding: 12px 17px;
-            background: #1769d2;
-            color: white;
-            border: 0;
-            border-radius: 8px;
-            text-decoration: none;
-            margin-top: 10px;
-        }
-        label {
-            display: block;
-            margin: 12px 0;
-        }
-        li {
-            margin-bottom: 18px;
-        }
-        </style>
-        """,
-        "</head><body><main>",
-
+        "<style>",
+        "body{font-family:Arial;background:#f3f6fb;padding:18px;line-height:1.6}",
+        "main{max-width:750px;margin:auto}",
+        "section{background:white;padding:18px;margin-bottom:18px;border-radius:14px}",
+        "li{margin-bottom:14px}",
+        "a{color:#1456c0}",
+        "</style></head><body><main>",
         "<h1>Bing Rewards Mission Assistant</h1>",
-
-        f"<p>Update: {datetime.now().strftime('%d-%m-%Y %H:%M')}</p>",
-
-        "<section>",
-        "<h2>1. Pencarian Bing</h2>",
-        "<p>Masukkan topik yang ingin kamu cari.</p>",
-        "<form action='https://www.bing.com/search' method='get' target='_blank'>",
-        "<input type='search' name='q' placeholder='Cari sesuatu di Bing' required>",
-        "<br><button type='submit'>Cari di Bing</button>",
-        "</form>",
-        "<a class='link' href='https://rewards.bing.com/' target='_blank'>Buka Microsoft Rewards</a>",
-        "</section>",
-
-        "<section>",
-        "<h2>2. Checklist Misi Harian</h2>",
-        "<label><input type='checkbox'> Periksa misi Microsoft Rewards</label>",
-        "<label><input type='checkbox'> Lakukan pencarian Bing secara manual</label>",
-        "<label><input type='checkbox'> Baca berita MSN</label>",
-        "<label><input type='checkbox'> Periksa poin Rewards</label>",
-        "</section>",
-
-        "<section>",
-        "<h2>3. Berita Terbaru MSN</h2>",
-        "<ol>"
+        f"<p>Tanggal: {today.strftime('%d-%m-%Y')}</p>",
+        "<section><h2>1. Microsoft Rewards</h2>",
+        "<a href='https://rewards.bing.com/'>Buka Rewards</a></section>",
+        "<section><h2>2. Pencarian Bing Hari Ini</h2>",
+        "<p>30 topik pencarian. Klik satu per satu untuk mencari secara manual.</p><ol>"
     ]
+
+    for topic in daily_topics:
+        url = "https://www.bing.com/search?" + urllib.parse.urlencode({"q": topic})
+        page.append(
+            f"<li><a href='{html.escape(url, quote=True)}' target='_blank'>{html.escape(topic)}</a></li>"
+        )
+
+    page.extend([
+        "</ol></section>",
+        "<section><h2>3. Checklist Harian</h2>",
+        "<p>☐ Periksa misi Rewards</p>",
+        "<p>☐ Pencarian Bing</p>",
+        "<p>☐ Baca berita MSN</p>",
+        "<p>☐ Periksa poin Rewards</p></section>",
+        "<section><h2>4. Berita MSN Terbaru</h2><ol>"
+    ])
 
     if articles:
         for article in articles:
-            title = html.escape(article["title"])
-            link = html.escape(article["link"], quote=True)
-
             page.append(
-                f"<li><a href='{link}' target='_blank'>{title}</a></li>"
+                f"<li><a href='{html.escape(article['link'], quote=True)}' target='_blank'>{html.escape(article['title'])}</a></li>"
             )
     else:
-        page.append("<li>Berita belum tersedia. Coba jalankan kembali nanti.</li>")
+        page.append("<li>Berita belum tersedia.</li>")
 
     page.extend([
-        "</ol>",
-        "</section>",
-        "<p>Gunakan pencarian secara manual dan ikuti ketentuan Microsoft Rewards.</p>",
+        "</ol></section>",
+        "<p>Pencarian dilakukan secara manual. Poin tidak dijamin.</p>",
         "</main></body></html>"
     ])
 
@@ -155,7 +127,6 @@ def main():
         file.write("\n".join(page))
 
     print("Berhasil membuat news.html")
-
 
 if __name__ == "__main__":
     main()
